@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-theme="cyber">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Byte Shelf: a fictional personal book-library dashboard.">
+  <title>Byte Shelf · My Book Library</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="data/books.js"></script>
+  <script defer src="js/library.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body class="min-h-screen font-sans text-ink antialiased">
+  <a href="#main" class="skip-link">Skip to library</a>
+
+  <div class="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-10">
+    <header class="panel relative overflow-hidden p-5 md:p-8">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p class="text-sm font-bold uppercase tracking-[0.3em] text-accent">Personal library</p>
+          <h1 class="neon-title mt-2 text-4xl font-black md:text-6xl">Byte Shelf</h1>
+          <p class="mt-3 max-w-md text-muted">A fictional collection of stories, ideas and late-night reads. Search it, sort it, wander through it.</p>
+        </div>
+        <fieldset>
+          <legend class="mb-2 text-sm font-semibold text-muted">Theme</legend>
+          <div class="flex flex-wrap gap-2">
+            <label class="theme-option"><input type="radio" name="theme" value="cyber" class="peer sr-only" checked><span><i style="background:#22d3ee"></i>Cyber</span></label>
+            <label class="theme-option"><input type="radio" name="theme" value="synthwave" class="peer sr-only"><span><i style="background:#ff4ecd"></i>Synthwave</span></label>
+            <label class="theme-option"><input type="radio" name="theme" value="aurora" class="peer sr-only"><span><i style="background:#4dffa6"></i>Aurora</span></label>
+          </div>
+        </fieldset>
+      </div>
+      <div class="shelf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <dl class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div class="stat"><dt>Books</dt><dd id="stat-books">–</dd></div>
+        <div class="stat"><dt>Authors</dt><dd id="stat-authors">–</dd></div>
+        <div class="stat"><dt>Categories</dt><dd id="stat-categories">–</dd></div>
+        <div class="stat"><dt>Years</dt><dd id="stat-years">–</dd></div>
+      </dl>
+    </header>
+
+    <main id="main" class="mt-6" tabindex="-1">
+      <section aria-labelledby="filters-heading" class="panel p-4 md:p-5">
+        <h2 id="filters-heading" class="sr-only">Search and filter</h2>
+        <div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,14rem)_auto] md:items-end">
+          <div class="min-w-0">
+            <label for="search" class="label">Search title or author <span class="hidden text-xs font-normal md:inline">(press <kbd>/</kbd>)</span></label>
+            <input id="search" type="search" class="field" placeholder="Try “Voss” or “light”" autocomplete="off" disabled>
+          </div>
+          <div class="min-w-0">
+            <label for="category" class="label">Category</label>
+            <select id="category" class="field" disabled><option value="">All categories</option></select>
+          </div>
+          <button id="clear-filters" type="button" class="btn" disabled>Clear filters</button>
+          <div class="md:hidden">
+            <label for="sort-select" class="label">Sort by</label>
+            <select id="sort-select" class="field" disabled>
+              <option value="title-asc">Title: A to Z</option>
+              <option value="title-desc">Title: Z to A</option>
+              <option value="year-asc">Year: oldest first</option>
+              <option value="year-desc">Year: newest first</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="collection-heading" class="mt-6">
+        <h2 id="collection-heading" tabindex="-1" class="mb-3 text-xl font-bold">Your collection</h2>
+        <p id="announcer" class="sr-only" role="status" aria-live="polite"></p>
+
+        <div id="loading" class="panel p-8 text-center" role="status">
+          <div class="spinner" aria-hidden="true"></div>
+          <p class="mt-3 text-muted">Loading your books…</p>
+        </div>
+
+        <div id="error" class="panel border-danger p-8 text-center" role="alert" hidden>
+          <p class="text-4xl" aria-hidden="true">⚠️</p>
+          <h3 class="mt-2 text-xl font-bold">We couldn’t open your library</h3>
+          <p id="error-message" class="mx-auto mt-2 max-w-lg break-words text-muted"></p>
+          <button id="retry" type="button" class="btn btn-primary mt-5">Retry</button>
+        </div>
+
+        <div id="empty" class="panel p-8 text-center" hidden>
+          <p class="text-4xl" aria-hidden="true">🔭</p>
+          <h3 class="mt-2 text-xl font-bold">No books found</h3>
+          <p class="mt-2 text-muted">Nothing matches that search and category. Try another word or clear the filters.</p>
+          <button id="empty-clear" type="button" class="btn btn-primary mt-5">Clear filters</button>
+        </div>
+
+        <div id="results" hidden>
+          <div class="panel hidden overflow-x-auto md:block">
+            <table class="w-full table-fixed text-left">
+              <caption class="sr-only">Books in the library. Title and Year column headers are sort buttons.</caption>
+              <thead>
+                <tr class="border-b border-line text-sm uppercase tracking-wider text-muted">
+                  <th scope="col" data-sort="title" aria-sort="ascending" class="w-[40%] p-2">
+                    <button type="button" class="sort-button" disabled>Title <span class="sort-icon" aria-hidden="true">▲</span></button>
+                  </th>
+                  <th scope="col" class="w-[24%] px-4 py-2">Author</th>
+                  <th scope="col" class="w-[21%] px-4 py-2">Category</th>
+                  <th scope="col" data-sort="year" class="w-[15%] p-2">
+                    <button type="button" class="sort-button" disabled>Year <span class="sort-icon" aria-hidden="true">↕</span></button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="book-rows"></tbody>
+            </table>
+          </div>
+          <ul id="book-cards" class="grid gap-3 md:hidden" aria-label="Books"></ul>
+        </div>
+
+        <nav id="pagination" class="mt-5 flex flex-wrap items-center justify-between gap-3" aria-label="Pagination" hidden>
+          <p id="page-status" class="order-first w-full text-center text-muted md:order-none md:w-auto"></p>
+          <div class="flex w-full gap-3 md:w-auto">
+            <button id="prev" type="button" class="btn flex-1 md:flex-none">← Previous</button>
+            <button id="next" type="button" class="btn flex-1 md:flex-none">Next →</button>
+          </div>
+        </nav>
+      </section>
+    </main>
+
+    <footer class="mt-10 text-center text-sm text-muted">All books and authors are fictional. A portfolio project.</footer>
+  </div>
+  <noscript><p class="p-6 text-center">Please enable JavaScript to view the library.</p></noscript>
+</body>
+</html>
